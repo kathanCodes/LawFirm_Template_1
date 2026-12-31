@@ -80,7 +80,7 @@ Playwright builds the site and serves it with `vite preview` on port 4173. Outsi
 - **Images:** put WebP files in `public/images/` (about 800 px for portraits and 960 px for practice cards) and update the paths in `content.js`.
 - **Hero video:** replace `public/videos/hero-bg.mp4` and `hero-poster.webp`. Keep it short, silent and around 1 MB. For example:
   `ffmpeg -i input.mp4 -vf scale=1280:-2 -c:v libx264 -crf 28 -preset slow -an -movflags +faststart hero-bg.mp4`
-- **Metadata:** title, description and Open Graph tags are in `index.html`. The social image is `public/og-image.jpg` (1200 × 630).
+- **Metadata:** title, description and Open Graph tags are in `index.html`. The social image is `public/og-image.jpg` (1200 × 630). Update the URL in `public/robots.txt` and `public/sitemap.xml` too.
 
 ## Deployment
 

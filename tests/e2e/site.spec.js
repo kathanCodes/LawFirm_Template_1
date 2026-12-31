@@ -26,7 +26,7 @@ test.describe('page', () => {
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /fictional/)
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /^https:\/\/.+\/og-image\.jpg$/)
     await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.svg')
-    for (const path of ['/favicon.svg', '/og-image.jpg', '/videos/hero-poster.webp']) {
+    for (const path of ['/favicon.svg', '/og-image.jpg', '/videos/hero-poster.webp', '/robots.txt', '/sitemap.xml']) {
       expect((await page.request.get(path)).ok(), path).toBe(true)
     }
   })
