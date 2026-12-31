@@ -10,6 +10,7 @@ import Contact from './components/Contact'
 import Footer from './components/Footer'
 import Disclaimer from './components/Disclaimer'
 import useReducedMotion from './hooks/useReducedMotion'
+import useHashScroll from './hooks/useHashScroll'
 
 const SEEN_KEY = 'sva-intro-seen'
 const MIN_INTRO_MS = 900
@@ -42,6 +43,7 @@ export default function App() {
   const [progress, setProgress] = useState(skipIntro ? 100 : 0)
   const [ready, setReady] = useState(skipIntro)
   const reducedMotion = useReducedMotion()
+  useHashScroll(ready)
 
   useEffect(() => {
     if (skipIntro) return undefined

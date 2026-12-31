@@ -14,7 +14,7 @@ This report documents a React and Vite single-page website template for an India
 - **Accessibility:** no keyboard support for the menu, practice details visible only on hover, and contrast as low as 2.3:1.
 - **Performance:** 16 MB of media, a fake loading bar that always took 2.5 s, and two animation loops that ran forever.
 
-All were fixed and the visual design was kept. The template gained a consultation form, a disclaimer dialog and one content file for re-branding. It now has 14 unit tests and 48 browser tests, including WCAG 2.2 AA checks with axe on desktop and mobile, zero known dependency vulnerabilities, a strict Content-Security-Policy, and continuous integration.
+All were fixed and the visual design was kept. The template gained a consultation form, a disclaimer dialog and one content file for re-branding. It now has 14 unit tests and 50 browser tests, including WCAG 2.2 AA checks with axe on desktop and mobile, zero known dependency vulnerabilities, a strict Content-Security-Policy, and continuous integration.
 
 ## 1. Introduction
 
@@ -121,18 +121,18 @@ The form logic is a pure module, unit-tested with the Node.js test runner. Brows
 
 ### 6.2 Coverage
 
-| Area           | What is verified                                                                                              |
-| -------------- | ------------------------------------------------------------------------------------------------------------- |
-| Form logic     | Required fields, e-mail and phone formats, minimum message length, consent, mailto encoding, header injection |
-| Page           | Every section renders with no console errors or CSP violations; metadata, favicon and social image            |
-| Security       | CSP, nosniff and Referrer-Policy headers are served                                                           |
-| Intro          | Plays and then hides, isn't repeated in the same session, and is skipped for reduced motion                   |
-| Disclaimer     | Gets focus, cannot be dismissed with Escape, traps focus, and is remembered after acceptance                  |
-| Navigation     | Skip link; menu opens, traps focus, closes on Escape and returns focus; links close it and scroll             |
-| Responsiveness | No horizontal scroll at 375, 768 and 1440 px; correct navigation per device                                   |
-| Content access | Practice details are visible on keyboard focus and on touch; portraits have alt text                          |
-| Links          | Every `#…` link has a matching element; there are no bare `#` links                                           |
-| Accessibility  | axe on the page, the open menu, the form showing errors, and the disclaimer                                   |
+| Area           | What is verified                                                                                                                 |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Form logic     | Required fields, e-mail and phone formats, minimum message length, consent, mailto encoding, header injection                    |
+| Page           | Every section renders with no console errors or CSP violations; metadata, favicon and social image                               |
+| Security       | CSP, nosniff and Referrer-Policy headers are served                                                                              |
+| Intro          | Plays and then hides, isn't repeated in the same session, and is skipped for reduced motion                                      |
+| Disclaimer     | Gets focus, cannot be dismissed with Escape, traps focus, and is remembered after acceptance                                     |
+| Navigation     | Skip link; menu opens, traps focus, closes on Escape and returns focus; links close it and scroll; deep links work on first load |
+| Responsiveness | No horizontal scroll at 375, 768 and 1440 px; correct navigation per device                                                      |
+| Content access | Practice details are visible on keyboard focus and on touch; portraits have alt text                                             |
+| Links          | Every `#…` link has a matching element; there are no bare `#` links                                                              |
+| Accessibility  | axe on the page, the open menu, the form showing errors, and the disclaimer                                                      |
 
 ### 6.3 Results
 
@@ -141,7 +141,7 @@ The form logic is a pure module, unit-tested with the Node.js test runner. Brows
 | ESLint                | 0 errors (2 before)                            |
 | Prettier              | All files formatted                            |
 | Unit tests            | 14 passed, 0 failed                            |
-| Playwright            | 48 passed, 0 failed (24 per device)            |
+| Playwright            | 50 passed, 0 failed (25 per device)            |
 | axe WCAG 2.2 AA       | 0 violations in all four scans on both devices |
 | `npm audit`           | 0 vulnerabilities (13 before)                  |
 | Production JavaScript | 285 KB (95 KB gzip)                            |

@@ -77,3 +77,8 @@ test('every in-page link points at an element that exists', async ({ page }) => 
     await expect(page.locator(href), href).toHaveCount(1)
   }
 })
+
+test('deep links scroll to their section on first load', async ({ page }) => {
+  await page.goto('/#team')
+  await expect(page.getByRole('heading', { name: 'The Minds Behind the Mandate' })).toBeInViewport()
+})

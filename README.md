@@ -82,7 +82,7 @@ npm run dev          # http://localhost:5173
 
 ```bash
 npm run check        # lint + format check + unit tests + build
-npm run test:e2e     # Playwright on desktop Chrome and Pixel 7 (48 tests)
+npm run test:e2e     # Playwright on desktop Chrome and Pixel 7 (50 tests)
 ```
 
 The browser tests cover rendering, metadata, security headers, the disclaimer, the intro, keyboard navigation and focus trapping, the form, in-page links, horizontal overflow at 375, 768 and 1440 px, and WCAG 2.2 AA with axe.

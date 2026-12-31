@@ -65,7 +65,7 @@ npm run preview    # serves dist/ on http://localhost:4173 with the production s
 ```bash
 npm test                              # 14 unit tests, under a second
 npx playwright install chromium       # first time only
-npm run test:e2e                      # 48 tests: desktop Chrome + Pixel 7
+npm run test:e2e                      # 50 tests: desktop Chrome + Pixel 7
 npx playwright test --project=mobile  # one device only
 npx playwright show-report            # after a failure
 ```
