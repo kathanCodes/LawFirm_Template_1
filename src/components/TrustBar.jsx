@@ -1,20 +1,19 @@
-export default function TrustBar() {
-  const items = [
-    'Supreme Court Bar Association',
-    'Forbes Legal 500',
-    'Bar Council of India',
-    'NITI Aayog Advisory',
-    'ICC Arbitration',
-    'Asia Law Profiles'
-  ]
+import { FORUMS } from '../content'
 
+/** Forums the firm appears before (stated as fact, not as endorsements). */
+export default function TrustBar() {
   return (
-    <section className="trust-bar" id="trust-bar">
-      <div className="trust-bar__inner">
-        {items.map((item, i) => (
-          <div className="trust-bar__item" key={i}>{item}</div>
+    <section className="trust-bar" aria-labelledby="trust-bar-title">
+      <h2 className="trust-bar__title" id="trust-bar-title">
+        Appearing before
+      </h2>
+      <ul className="trust-bar__inner">
+        {FORUMS.map((item) => (
+          <li className="trust-bar__item" key={item}>
+            {item}
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   )
 }
