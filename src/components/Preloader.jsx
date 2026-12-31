@@ -1,8 +1,13 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
+import { FIRM } from '../content'
 
-const text = "VERITAS ET AEQUITAS"
+const text = FIRM.motto.toUpperCase()
 
+/**
+ * Split-panel intro. The motto fills with copper as `progress` rises; when
+ * `done`, the two marble panels slide apart to reveal the page.
+ */
 export default function Preloader({ progress, done }) {
   const containerRef = useRef(null)
   const leftPanelRef = useRef(null)
@@ -14,135 +19,51 @@ export default function Preloader({ progress, done }) {
     if (!textLeftRef.current || !textRightRef.current) return
     const spansLeft = textLeftRef.current.children
     const spansRight = textRightRef.current.children
-    const total = text.length
-    const filled = Math.floor((progress / 100) * total)
-
-    for (let i = 0; i < total; i++) {
+    const filled = Math.floor((progress / 100) * text.length)
+    for (let i = 0; i < text.length; i++) {
       const color = i < filled ? '#B87333' : '#2A2A2A'
-      gsap.to(spansLeft[i], { color, duration: 0.3, overwrite: 'auto' })
-      gsap.to(spansRight[i], { color, duration: 0.3, overwrite: 'auto' })
+      gsap.to([spansLeft[i], spansRight[i]], { color, duration: 0.3, overwrite: 'auto' })
     }
   }, [progress])
 
   useEffect(() => {
-    if (done) {
-      const tl = gsap.timeline()
-      tl.to([leftPanelRef.current, rightPanelRef.current], {
-        xPercent: (i) => i === 0 ? -100 : 100,
-        duration: 1.6,
-        ease: "power4.inOut",
-        delay: 0.2 // Small pause at 100% before opening
-      })
-      tl.set(containerRef.current, { display: 'none' })
-    }
+    if (!done) return undefined
+    const tl = gsap.timeline()
+    tl.to([leftPanelRef.current, rightPanelRef.current], {
+      xPercent: (i) => (i === 0 ? -100 : 100),
+      duration: 1.4,
+      ease: 'power4.inOut',
+      delay: 0.15,
+    })
+    tl.set(containerRef.current, { display: 'none' })
+    return () => tl.kill()
   }, [done])
 
-  const renderText = (ref, leftPosition) => (
-    <div 
-      ref={ref}
-      style={{
-        position: 'absolute',
-        top: '50%',
-        left: leftPosition,
-        transform: 'translate(-50%, -50%)',
-        fontFamily: '"Playfair Display", Georgia, serif',
-        fontSize: '4vw',
-        fontWeight: '700',
-        letterSpacing: '0.4em',
-        textTransform: 'uppercase',
-        display: 'flex',
-        whiteSpace: 'nowrap',
-        zIndex: 10
-      }}
-    >
+  const renderText = (ref, left) => (
+    <div ref={ref} className="preloader-split__motto" style={{ left }} aria-hidden="true">
       {text.split('').map((char, index) => (
-        <span key={index} style={{ color: '#2A2A2A' }}>
-          {char === ' ' ? '\u00A0' : char}
-        </span>
+        <span key={index}>{char === ' ' ? ' ' : char}</span>
       ))}
     </div>
   )
 
   return (
-    <div 
+    <div
       ref={containerRef}
-      style={{ 
-        position: 'fixed', 
-        inset: 0, 
-        zIndex: 9999, 
-        display: 'flex', 
-        overflow: 'hidden', 
-        pointerEvents: done ? 'none' : 'all',
-        backgroundColor: '#000'
-      }}
+      className="preloader-split"
+      style={{ pointerEvents: done ? 'none' : 'all' }}
+      role="status"
+      aria-live="polite"
     >
-      <style>{`
-        @keyframes kenburns { 
-          0% { transform: scale(1); } 
-          100% { transform: scale(1.15); } 
-        }
-      `}</style>
-
-      {/* LEFT PANEL */}
-      <div 
-        ref={leftPanelRef}
-        style={{ 
-          position: 'relative', 
-          width: '50vw', 
-          height: '100vh', 
-          overflow: 'hidden', 
-          backgroundColor: '#050505',
-          borderRight: '1px solid rgba(184, 115, 51, 0.1)'
-        }}
-      >
-        <img 
-          src="/images/dark_marble.png" 
-          alt="Marble Background Left"
-          style={{
-            position: 'absolute', 
-            top: 0, 
-            left: 0, 
-            width: '100vw', 
-            height: '100vh', 
-            objectFit: 'cover',
-            filter: 'brightness(0.3)', 
-            animation: 'kenburns 20s ease-out forwards'
-          }}
-        />
-        {/* Text centered on screen (50vw from left edge of left panel) */}
+      <span className="sr-only">{done ? 'Loaded' : `Loading ${FIRM.name}…`}</span>
+      <div ref={leftPanelRef} className="preloader-split__panel preloader-split__panel--left">
+        <img className="preloader-split__marble" src="/images/dark_marble.webp" alt="" style={{ left: 0 }} />
         {renderText(textLeftRef, '50vw')}
       </div>
-
-      {/* RIGHT PANEL */}
-      <div 
-        ref={rightPanelRef}
-        style={{ 
-          position: 'relative', 
-          width: '50vw', 
-          height: '100vh', 
-          overflow: 'hidden', 
-          backgroundColor: '#050505',
-          borderLeft: '1px solid rgba(184, 115, 51, 0.1)'
-        }}
-      >
-        <img 
-          src="/images/dark_marble.png" 
-          alt="Marble Background Right"
-          style={{
-            position: 'absolute', 
-            top: 0, 
-            left: '-50vw', 
-            width: '100vw', 
-            height: '100vh', 
-            objectFit: 'cover',
-            filter: 'brightness(0.3)', 
-            animation: 'kenburns 20s ease-out forwards'
-          }}
-        />
-        {/* Text centered on screen (0vw from left edge of right panel) */}
+      <div ref={rightPanelRef} className="preloader-split__panel preloader-split__panel--right">
+        <img className="preloader-split__marble" src="/images/dark_marble.webp" alt="" style={{ left: '-50vw' }} />
         {renderText(textRightRef, '0')}
       </div>
     </div>
   )
 }
-
