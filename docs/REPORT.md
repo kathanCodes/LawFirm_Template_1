@@ -1,7 +1,7 @@
 # A Law-Firm Website Template: Audit, Compliance and Quality Engineering
 
 **Project report** · Kathan Zula · December 2026
-Repository: `kathanCodes/LawFirm_Template_1` · Live demo: https://kathan-lawfirm-template.vercel.app
+Repository: `kathanCodes/LawFirm_Template_1` · Live demo: https://law-firm-template-three.vercel.app
 
 ---
 
@@ -149,7 +149,7 @@ The form logic is a pure module, unit-tested with the Node.js test runner. Brows
 
 ## 7. Deployment
 
-The site is a static build on Vercel's free Hobby plan. `vercel.json` defines the build, the security headers and caching: one year, immutable, for hashed assets, and 30 days for media. The demo at `kathan-lawfirm-template.vercel.app` is built from the `upgrade/industry-standard` branch. No paid services are used. The form's e-mail fallback needs no server; a free form service can be connected through `VITE_CONTACT_ENDPOINT`.
+The site is a static build on Vercel's free Hobby plan. `vercel.json` defines the build, the security headers and caching: one year, immutable, for hashed assets, and 30 days for media. The project is linked to the repository: `main` deploys to production at `law-firm-template-three.vercel.app`, and other branches get preview deployments, which Vercel Authentication restricts to the owner. No paid services are used. The form's e-mail fallback needs no server; a free form service can be connected through `VITE_CONTACT_ENDPOINT`.
 
 ## 8. Limitations and Future Work
 

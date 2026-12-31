@@ -1,7 +1,7 @@
 # Law Firm Website Template · Sharma, Verma & Associates
 
 [![CI](https://github.com/kathanCodes/LawFirm_Template_1/actions/workflows/ci.yml/badge.svg)](https://github.com/kathanCodes/LawFirm_Template_1/actions/workflows/ci.yml)
-[![Live demo](https://img.shields.io/badge/demo-vercel-black?logo=vercel)](https://kathan-lawfirm-template.vercel.app)
+[![Live demo](https://img.shields.io/badge/demo-vercel-black?logo=vercel)](https://law-firm-template-three.vercel.app)
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
 ![WCAG 2.2 AA](https://img.shields.io/badge/WCAG-2.2%20AA-1d6b3a)
@@ -11,7 +11,7 @@ A cinematic, single-page website template for an Indian law firm. It has a split
 
 > **Fictional content.** Sharma, Verma & Associates, its partners, offices, e-mail address and phone number are invented sample content. Replace them in [`src/content.js`](src/content.js) before using the template for a real firm.
 
-**Live demo:** https://kathan-lawfirm-template.vercel.app
+**Live demo:** https://law-firm-template-three.vercel.app
 
 ## Features
 

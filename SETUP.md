@@ -25,7 +25,7 @@ Copy `.env.example` to `.env.local`. The site works without either variable.
 | Variable                | Purpose                                                                                              | Default                                      |
 | ----------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | `VITE_CONTACT_ENDPOINT` | URL the consultation form POSTs JSON to. Leave it empty to open a pre-filled e-mail to `FIRM.email`. | empty (mailto)                               |
-| `VITE_SITE_URL`         | Public URL, used for the canonical link and Open Graph tags.                                         | `https://kathan-lawfirm-template.vercel.app` |
+| `VITE_SITE_URL`         | Public URL, used for the canonical link and Open Graph tags.                                         | `https://law-firm-template-three.vercel.app` |
 
 If the form endpoint is on a domain other than `formspree.io`, add its origin to `connect-src` in the `Content-Security-Policy` header in `vercel.json`. Otherwise the browser blocks the request.
 

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://kathan-lawfirm-template.vercel.app/sitemap.xml
+Sitemap: https://law-firm-template-three.vercel.app/sitemap.xml
