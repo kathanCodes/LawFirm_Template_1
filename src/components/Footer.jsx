@@ -1,47 +1,55 @@
+import { DISCLAIMER, FIRM, OFFICES, PRACTICES } from '../content'
+
 export default function Footer() {
+  const year = new Date().getFullYear()
   return (
-    <footer className="footer" id="footer">
+    <footer className="footer">
       <div className="footer__inner">
         <div>
-          <div className="footer__brand">Sharma, Verma & Associates</div>
-          <p className="footer__tagline">
-            One of India's most distinguished law firms, with over four decades of 
-            experience in high-stakes litigation, corporate advisory, and constitutional advocacy.
-          </p>
+          <p className="footer__brand">{FIRM.name}</p>
+          <p className="footer__tagline">{FIRM.summary}</p>
         </div>
 
-        <div className="footer__col">
-          <h4>Practice</h4>
-          <a href="#">Corporate Litigation</a>
-          <a href="#">Constitutional Law</a>
-          <a href="#">Intellectual Property</a>
-          <a href="#">White Collar Defence</a>
-          <a href="#">Arbitration</a>
-        </div>
+        <nav className="footer__col" aria-label="Practice areas">
+          <h2>Practice</h2>
+          {PRACTICES.map((p) => (
+            <a key={p.title} href="#practice-areas">
+              {p.title}
+            </a>
+          ))}
+        </nav>
+
+        <nav className="footer__col" aria-label="Firm">
+          <h2>Firm</h2>
+          <a href="#heritage">Our Heritage</a>
+          <a href="#team">Leadership</a>
+          <a href="#contact">Consultation</a>
+        </nav>
 
         <div className="footer__col">
-          <h4>Firm</h4>
-          <a href="#">Our Heritage</a>
-          <a href="#">Leadership</a>
-          <a href="#">Pro Bono</a>
-          <a href="#">Careers</a>
-          <a href="#">Insights</a>
-        </div>
-
-        <div className="footer__col">
-          <h4>Contact</h4>
-          <a href="#">New Delhi — HQ</a>
-          <a href="#">Mumbai</a>
-          <a href="#">Bengaluru</a>
-          <a href="#">contact@sva-law.in</a>
-          <a href="#">+91 11 4567 8900</a>
+          <h2>Contact</h2>
+          <address>
+            {OFFICES.map((o) => (
+              <span key={o.city}>
+                {o.city}
+                {o.note === 'Headquarters' ? ' — HQ' : ''}
+              </span>
+            ))}
+            <a href={`mailto:${FIRM.email}`}>{FIRM.email}</a>
+            <a href={`tel:${FIRM.phoneHref}`}>{FIRM.phone}</a>
+          </address>
         </div>
       </div>
 
       <div className="footer__bottom">
-        <span>© 2026 Sharma, Verma & Associates. All Rights Reserved.</span>
-        <span>Advocates & Solicitors — Bar Council of India</span>
+        <span>
+          © {year} {FIRM.name}. All rights reserved.
+        </span>
+        <span>{FIRM.enrolment}</span>
       </div>
+      <p className="footer__note">
+        Nothing on this website is legal advice or a solicitation of work. {DISCLAIMER.templateNote}
+      </p>
     </footer>
   )
 }

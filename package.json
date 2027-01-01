@@ -1,23 +1,38 @@
 {
-  "name": "law-firm-templates",
+  "name": "law-firm-template",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.1.0",
+  "description": "Accessible, Bar Council of India–compliant law-firm website template (React + Vite + GSAP).",
+  "license": "MIT",
+  "author": "Kathan Zula (https://github.com/kathanCodes)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kathanCodes/LawFirm_Template_1.git"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "preview": "vite preview",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "test:e2e": "playwright test",
+    "check": "npm run lint && npm run format:check && npm test && npm run build"
   },
   "dependencies": {
-    "@studio-freight/lenis": "^1.0.42",
     "gsap": "^3.15.0",
     "react": "^19.2.6",
-    "react-dom": "^19.2.6",
-    "three": "^0.184.0"
+    "react-dom": "^19.2.6"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.66.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
@@ -25,6 +40,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.6.0",
+    "prettier": "^3.10.3",
     "vite": "^8.0.12"
   }
 }

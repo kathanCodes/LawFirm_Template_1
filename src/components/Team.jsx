@@ -1,62 +1,39 @@
-import { useEffect, useRef } from 'react'
-
-const attorneys = [
-  {
-    name: 'Arjun Sharma',
-    title: 'Managing Partner — Corporate Litigation',
-    serious: '/images/attorney_1_serious.png',
-    smile: '/images/attorney_1_smile.png'
-  },
-  {
-    name: 'Priya Verma',
-    title: 'Senior Partner — Constitutional Law',
-    serious: '/images/attorney_2_serious.png',
-    smile: '/images/attorney_2_smile.png'
-  },
-  {
-    name: 'Rajesh Kapoor',
-    title: 'Senior Partner — White Collar Defence',
-    serious: '/images/attorney_3_serious.png',
-    smile: '/images/attorney_3_smile.png'
-  }
-]
+import { useRef } from 'react'
+import { ATTORNEYS } from '../content'
+import useReveal from '../hooks/useReveal'
 
 export default function Team() {
   const sectionRef = useRef(null)
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) entry.target.classList.add('visible')
-        })
-      },
-      { threshold: 0.1 }
-    )
-    const els = sectionRef.current?.querySelectorAll('.reveal')
-    els?.forEach(el => observer.observe(el))
-    return () => els?.forEach(el => observer.unobserve(el))
-  }, [])
+  useReveal(sectionRef, 0.1)
 
   return (
-    <section className="team" ref={sectionRef} id="team-section">
+    <section className="team" ref={sectionRef} id="team" aria-labelledby="team-title">
       <div className="team__header reveal">
-        <div className="team__label">Leadership</div>
-        <h2 className="team__title">The Minds Behind the Mandate</h2>
+        <p className="team__label">Leadership</p>
+        <h2 className="team__title" id="team-title">
+          The Minds Behind the Mandate
+        </h2>
       </div>
 
-      <div className="team__grid">
-        {attorneys.map((a, i) => (
-          <div className="team__card reveal" key={i} style={{ transitionDelay: `${i * 0.15}s` }}>
-            {/* Static image layer (no hover change) */}
-            <div className="team__card-img team__card-img--serious" style={{ backgroundImage: `url(${a.serious})` }} />
+      <ul className="team__grid">
+        {ATTORNEYS.map((a, i) => (
+          <li className="team__card reveal" key={a.name} style={{ transitionDelay: `${i * 0.15}s` }}>
+            <img
+              className="team__card-img"
+              src={a.image}
+              alt={`Portrait of ${a.name}`}
+              width="800"
+              height="800"
+              loading="lazy"
+              decoding="async"
+            />
             <div className="team__card-info">
-              <div className="team__card-name">{a.name}</div>
-              <div className="team__card-title">{a.title}</div>
+              <h3 className="team__card-name">{a.name}</h3>
+              <p className="team__card-title">{a.title}</p>
             </div>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   )
 }

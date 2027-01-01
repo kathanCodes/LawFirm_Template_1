@@ -1,192 +1,170 @@
-import { useRef, useEffect, useState } from 'react'
-import gsap from 'gsap'
+import { useEffect, useRef, useState } from 'react'
+import { FIRM } from '../content'
 
-const PREAMBLE = `WE, THE PEOPLE OF INDIA, having solemnly resolved to constitute India into a SOVEREIGN SOCIALIST SECULAR DEMOCRATIC REPUBLIC and to secure to all its citizens: JUSTICE, social, economic and political; LIBERTY of thought, expression, belief, faith and worship; EQUALITY of status and of opportunity; and to promote among them all FRATERNITY assuring the dignity of the individual and the unity and integrity of the Nation; IN OUR CONSTITUENT ASSEMBLY this twenty-sixth day of November, 1949, do HEREBY ADOPT, ENACT AND GIVE TO OURSELVES THIS CONSTITUTION. `
+const PREAMBLE =
+  'WE, THE PEOPLE OF INDIA, having solemnly resolved to constitute India into a SOVEREIGN SOCIALIST SECULAR DEMOCRATIC REPUBLIC and to secure to all its citizens: JUSTICE, social, economic and political; LIBERTY of thought, expression, belief, faith and worship; EQUALITY of status and of opportunity; and to promote among them all FRATERNITY assuring the dignity of the individual and the unity and integrity of the Nation; IN OUR CONSTITUENT ASSEMBLY this twenty-sixth day of November, 1949, do HEREBY ADOPT, ENACT AND GIVE TO OURSELVES THIS CONSTITUTION. '
 
-// Scramble text utility
-const chars = '!<>-_\\\\/[]{}—=+*^?#________';
-function scrambleText(element, newText, duration = 1) {
-  let frame = 0;
-  const queue = [];
-  for (let i = 0; i < newText.length; i++) {
-    queue.push({ from: chars[Math.floor(Math.random() * chars.length)], to: newText[i], start: Math.floor(Math.random() * 40), end: Math.floor(Math.random() * 40) + 20 });
-  }
-  
+const SCRAMBLE_CHARS = '!<>-_\\/[]{}—=+*^?#'
+const LENS_RADIUS = 150
+const VIDEO = '/videos/hero-bg.mp4'
+const POSTER = '/videos/hero-poster.webp'
+const SUBLINE = FIRM.tagline.split(' ')
+
+/** Reveal `text` in `element` through a brief random-glyph scramble (DOM nodes, no HTML strings). */
+function scrambleText(element, text) {
+  const queue = [...text].map((to) => ({
+    to,
+    start: Math.floor(Math.random() * 40),
+    end: Math.floor(Math.random() * 40) + 20,
+    char: '',
+  }))
+  let frame = 0
+  let rafId = 0
+
   const update = () => {
-    let output = '';
-    let complete = 0;
-    for (let i = 0, n = queue.length; i < n; i++) {
-      let { from, to, start, end, char } = queue[i];
-      if (frame >= end) {
-        complete++;
-        output += to;
-      } else if (frame >= start) {
-        if (!char || Math.random() < 0.28) {
-          char = chars[Math.floor(Math.random() * chars.length)];
-          queue[i].char = char;
+    const fragment = document.createDocumentFragment()
+    let complete = 0
+    for (const item of queue) {
+      if (frame >= item.end) {
+        complete++
+        fragment.append(item.to)
+      } else if (frame >= item.start) {
+        if (!item.char || Math.random() < 0.28) {
+          item.char = SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)]
         }
-        output += `<span style="color: rgba(255,255,255,0.4)">${char}</span>`;
+        const glyph = document.createElement('span')
+        glyph.className = 'hero__glyph'
+        glyph.textContent = item.char
+        fragment.append(glyph)
       } else {
-        output += from;
+        fragment.append(item.to)
       }
     }
-    element.innerHTML = output;
-    if (complete === queue.length) {
-      // Done
-    } else {
-      frame++;
-      requestAnimationFrame(update);
+    element.replaceChildren(fragment)
+    if (complete < queue.length) {
+      frame++
+      rafId = requestAnimationFrame(update)
     }
-  };
-  update();
+  }
+  update()
+  return () => cancelAnimationFrame(rafId)
 }
 
-export default function Hero() {
+function canUseLens() {
+  return window.matchMedia('(hover: hover) and (pointer: fine)').matches
+}
+
+export default function Hero({ ready, reducedMotion }) {
   const heroRef = useRef(null)
-  const lensContainerRef = useRef(null)
+  const lensRef = useRef(null)
   const borderRef = useRef(null)
   const complexRef = useRef(null)
-  const [sublineVisible, setSublineVisible] = useState(false)
+  const [lensEnabled] = useState(canUseLens)
+  const lens = lensEnabled && !reducedMotion
 
+  // Headline flourish once the intro has finished.
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setSublineVisible(true)
-      if (complexRef.current) {
-        scrambleText(complexRef.current, "Complex.");
-      }
-    }, 2000) // Trigger after preloader finishes
-    return () => clearTimeout(timer)
-  }, [])
+    if (!ready || reducedMotion || !complexRef.current) return undefined
+    return scrambleText(complexRef.current, 'Complex.')
+  }, [ready, reducedMotion])
 
+  // "Portal lens": a brighter copy of the video follows the pointer. The loop runs
+  // only while the lens is still moving, and only on devices with a fine pointer.
   useEffect(() => {
     const hero = heroRef.current
-    const lens = lensContainerRef.current
+    const lensEl = lensRef.current
     const border = borderRef.current
-    if (!hero || !lens || !border) return
+    if (!lens || !hero || !lensEl || !border) return undefined
 
-    let rafId
-    let mouseX = window.innerWidth / 2
-    let mouseY = window.innerHeight / 2
-    let targetX = mouseX
-    let targetY = mouseY
+    let x = hero.clientWidth / 2
+    let y = hero.clientHeight / 2
+    let targetX = x
+    let targetY = y
+    let rafId = 0
 
-    const onMouseMove = (e) => {
-      targetX = e.clientX
-      targetY = e.clientY
+    const render = () => {
+      x += (targetX - x) * 0.15
+      y += (targetY - y) * 0.15
+      lensEl.style.clipPath = `circle(${LENS_RADIUS}px at ${x}px ${y}px)`
+      border.style.transform = `translate(${x - LENS_RADIUS}px, ${y - LENS_RADIUS}px)`
+      rafId = Math.abs(targetX - x) + Math.abs(targetY - y) > 0.5 ? requestAnimationFrame(render) : 0
+    }
+    const onMove = (event) => {
+      const rect = hero.getBoundingClientRect()
+      targetX = event.clientX - rect.left
+      targetY = event.clientY - rect.top
+      if (!rafId) rafId = requestAnimationFrame(render)
     }
 
-    const animate = () => {
-      // Smooth lerp for lens following
-      mouseX += (targetX - mouseX) * 0.15;
-      mouseY += (targetY - mouseY) * 0.15;
-
-      lens.style.clipPath = `circle(150px at ${mouseX}px ${mouseY}px)`
-      border.style.transform = `translate(${mouseX - 150}px, ${mouseY - 150}px)`
-      border.style.left = '0'
-      border.style.top = '0'
-      rafId = requestAnimationFrame(animate)
-    }
-
-    hero.addEventListener('mousemove', onMouseMove)
-    rafId = requestAnimationFrame(animate)
-
+    render()
+    hero.addEventListener('pointermove', onMove)
     return () => {
-      hero.removeEventListener('mousemove', onMouseMove)
+      hero.removeEventListener('pointermove', onMove)
       cancelAnimationFrame(rafId)
     }
-  }, [])
+  }, [lens])
 
-  const preambleRepeated = (PREAMBLE + ' ').repeat(12)
+  const videoProps = {
+    src: VIDEO,
+    poster: POSTER,
+    muted: true,
+    loop: true,
+    playsInline: true,
+    autoPlay: !reducedMotion,
+    preload: 'auto',
+    'aria-hidden': true,
+    tabIndex: -1,
+  }
 
   return (
-    <section className="hero" ref={heroRef} id="hero-section">
-      {/* Layer 1: Preamble Text */}
+    <section className={`hero${lens ? ' hero--lens' : ''}`} ref={heroRef} id="top" aria-labelledby="hero-title">
       <div className="hero__preamble" aria-hidden="true">
-        {preambleRepeated}
+        {PREAMBLE.repeat(12)}
       </div>
 
-      {/* Layer 2: Background Video (Dark, Desaturated) */}
-      <video 
-        className="hero__bg-video"
-        autoPlay loop muted playsInline
-        src="/videos/hero-bg.mp4"
-        style={{
-          position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover',
-          filter: 'grayscale(0.6) brightness(0.6) contrast(1.1)', zIndex: 2
-        }}
-      />
+      <video className="hero__video hero__video--bg" {...videoProps} />
+      <div className="hero__overlay" aria-hidden="true" />
 
-      {/* Hero Overlay for strict WCAG contrast */}
-      <div className="hero__overlay" style={{
-        position: 'absolute', inset: 0, zIndex: 3, pointerEvents: 'none',
-        background: 'linear-gradient(180deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.8) 100%)'
-      }} />
+      {lens && (
+        <>
+          <div className="hero__lens" ref={lensRef} aria-hidden="true">
+            <video className="hero__video hero__video--lens" {...videoProps} />
+          </div>
+          <div className="hero__lens-border" ref={borderRef} aria-hidden="true" />
+        </>
+      )}
 
-      {/* Layer 3: Interactive Portal Lens Container */}
-      <div className="hero__lens-container" ref={lensContainerRef} style={{
-        position: 'absolute', inset: 0, zIndex: 4, willChange: 'clip-path'
-      }}>
-        <video 
-          className="hero__lens-video"
-          autoPlay loop muted playsInline
-          src="/videos/hero-bg.mp4"
-          style={{
-            position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover',
-            transform: 'scale(1.05)', /* Magnifying effect (subtle) */
-            filter: 'grayscale(0.4) brightness(0.8) contrast(1.1)' /* Richer, vivid glimpse */
-          }}
-        />
-      </div>
-
-      {/* Lens Border */}
-      <div className="hero__lens-border" ref={borderRef} style={{
-        position: 'absolute', width: '300px', height: '300px', borderRadius: '50%',
-        border: '1px solid rgba(184, 115, 51, 0.2)', boxShadow: 'inset 0 0 20px rgba(184, 115, 51, 0.1), 0 0 40px rgba(0,0,0,0.4)',
-        pointerEvents: 'none', zIndex: 5, transform: 'translate(-50%, -50%)',
-        backdropFilter: 'blur(1px)'
-      }} />
-
-      {/* Content */}
-      <div className="hero__content" style={{ zIndex: 6 }}>
-        <h1 className="hero__headline">
-          We Navigate<br />the <em 
-            ref={complexRef} 
-            className="hero__complex-word"
-            style={{ 
-              display: 'inline-block', fontStyle: 'italic', color: '#B87333', 
-              transition: 'all 0.5s cubic-bezier(0.16, 1, 0.3, 1)', cursor: 'pointer' 
-            }}
-            onMouseEnter={(e) => {
-              e.target.style.fontFamily = 'var(--font-sans)';
-              e.target.style.fontStyle = 'normal';
-              e.target.style.letterSpacing = '-0.05em';
-              e.target.style.color = '#FFFFFF';
-            }}
-            onMouseLeave={(e) => {
-              e.target.style.fontFamily = 'inherit';
-              e.target.style.fontStyle = 'italic';
-              e.target.style.letterSpacing = 'normal';
-              e.target.style.color = '#B87333';
-            }}
-          >
-            Complex.
-          </em>
+      <div className="hero__content">
+        <h1 className="hero__headline" id="hero-title">
+          <span className="sr-only">We navigate the complex.</span>
+          <span aria-hidden="true">
+            We Navigate
+            <br />
+            the{' '}
+            <em ref={complexRef} className="hero__complex-word">
+              Complex.
+            </em>
+          </span>
         </h1>
-        <p className="hero__subline">
-          <span className={sublineVisible ? 'visible' : ''} style={{ transitionDelay: '0.1s' }}>Rooted&nbsp;</span>
-          <span className={sublineVisible ? 'visible' : ''} style={{ transitionDelay: '0.2s' }}>in&nbsp;</span>
-          <span className={sublineVisible ? 'visible' : ''} style={{ transitionDelay: '0.3s' }}>Law.&nbsp;&nbsp;</span>
-          <span className={sublineVisible ? 'visible' : ''} style={{ transitionDelay: '0.5s' }}>Driven&nbsp;</span>
-          <span className={sublineVisible ? 'visible' : ''} style={{ transitionDelay: '0.6s' }}>by&nbsp;</span>
-          <span className={sublineVisible ? 'visible' : ''} style={{ transitionDelay: '0.7s' }}>Strategy.</span>
+        <p className={`hero__subline${ready ? ' hero__subline--visible' : ''}`}>
+          {SUBLINE.map((word, i) => (
+            <span key={word + i} style={{ transitionDelay: `${0.1 + i * 0.1}s` }}>
+              {word}
+              {i < SUBLINE.length - 1 ? ' ' : ''}
+            </span>
+          ))}
         </p>
+        <a className="hero__cta" href="#contact">
+          Book a Consultation
+        </a>
       </div>
 
-      {/* Scroll Indicator */}
-      <div className="hero__scroll-indicator" style={{ zIndex: 6 }}>
-        <div className="hero__scroll-line" />
-        <span className="hero__scroll-text">Scroll</span>
-      </div>
+      <a className="hero__scroll-indicator" href="#practice-areas" aria-label="Scroll to practice areas">
+        <span className="hero__scroll-line" aria-hidden="true" />
+        <span className="hero__scroll-text" aria-hidden="true">
+          Scroll
+        </span>
+      </a>
     </section>
   )
 }
