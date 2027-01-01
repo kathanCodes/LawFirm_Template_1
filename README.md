@@ -1,5 +1,7 @@
 # Law Firm Website Template · Sharma, Verma & Associates
 
+> **This template has moved.** It is now the [`law-firm`](https://github.com/kathanCodes/UI_templates-/tree/main/law-firm) folder of [UI Templates](https://github.com/kathanCodes/UI_templates-), with its full history. The live demo is at https://kathan-law-firm.vercel.app, and the old demo address redirects there. This repository is kept for reference and is no longer updated.
+
 [![CI](https://github.com/kathanCodes/LawFirm_Template_1/actions/workflows/ci.yml/badge.svg)](https://github.com/kathanCodes/LawFirm_Template_1/actions/workflows/ci.yml)
 [![Live demo](https://img.shields.io/badge/demo-vercel-black?logo=vercel)](https://law-firm-template-three.vercel.app)
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
